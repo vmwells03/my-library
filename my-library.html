@@ -185,6 +185,33 @@
   .post .hero-img { width: 100%; max-width: 100%; max-height: 440px; object-fit: cover; border-radius: 18px; margin-bottom: 22px; display: block; }
   .post h2 { font-size: clamp(32px, 6vw, 50px); line-height: 1.05; color: var(--accent); font-variation-settings: "SOFT" 100; margin-top: 8px; }
   .post .prose { margin-top: 24px; }
+  .pimgwrap { position: relative; min-width: 0; }
+  .morephotos { position: absolute; right: 10px; bottom: 10px; background: rgba(255,253,249,.92); color: var(--ink); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+  .heroBtn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 18px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 28px; }
+  .gallery button { padding: 0; border: 0; background: var(--spine); border-radius: 10px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }
+  .gallery button:hover img { transform: scale(1.04); }
+  #lightbox { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: #141110; color: #fff; padding: 12px; }
+  #lightbox img { display: block; width: 100%; max-height: calc(100vh - 120px); object-fit: contain; }
+  .lbbar { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 10px; }
+  .lbbar button { background: #2a2421; color: #fff; border-color: #3a322e; }
+  .lbbar #lbClose { margin-left: auto; }
+  .lbbar #lbCount { font-size: 13px; color: #cfc6bf; min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+  .photosField { display: grid; gap: 8px; }
+  .plabel { font-weight: 500; font-size: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .pthumb { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--spine); }
+  .pthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pthumb .rm { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border-radius: 999px; line-height: 1; font-size: 16px; background: rgba(255,253,249,.94); border: 0; }
+  .pthumb .coverTag, .pthumb .mk { position: absolute; left: 4px; bottom: 4px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 0; }
+  .pthumb .coverTag { background: var(--accent); color: var(--accent-ink); }
+  .pthumb .mk { background: rgba(255,253,249,.94); color: var(--ink); opacity: 0; transition: opacity .15s; }
+  .pthumb:hover .mk, .pthumb .mk:focus-visible { opacity: 1; }
+  @media (hover: none) { .pthumb .mk { opacity: 1; } }
+  .paddtile { aspect-ratio: 1; border: 2px dashed var(--line); background: transparent; border-radius: 8px; display: grid; place-content: center; gap: 2px; color: var(--muted); font-size: 13px; }
+  .paddtile span { font-size: 26px; line-height: 1; color: var(--accent); }
+  dialog.dropping .pgrid { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
   .thumb { width: 120px; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--spine); flex: none; display: flex; align-items: center; justify-content: center; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .thumb .ph { font-size: 13px; }
@@ -280,12 +307,10 @@
 <dialog id="pdlg">
   <form id="pform">
     <h2 id="pformTitle">New post</h2>
-    <div class="upload">
-      <div class="thumb" id="ppreview"><div class="ph">No photo</div></div>
-      <label style="flex:1">Photo (optional)
-        <input type="file" id="pPhotoInput" accept="image/*,.heic,.heif">
-        <span class="hint">Shows at the top of the post. You can also drag a photo onto this window, or copy one and press Cmd+V.</span>
-      </label>
+    <div class="photosField">
+      <div class="plabel">Photos <span class="hint">Optional. The first one is the cover. Drag photos onto this window or paste with Cmd+V.</span></div>
+      <div class="pgrid" id="pgrid"></div>
+      <input type="file" id="pPhotoInput" accept="image/*,.heic,.heif" multiple hidden>
     </div>
     <label>Title <input type="text" id="pTitle" spellcheck="true" required></label>
     <div class="two">
@@ -302,6 +327,16 @@
       <button type="submit" class="primary" id="psaveBtn">Publish post</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="lightbox" aria-label="Photo viewer">
+  <img id="lbImg" alt="">
+  <div class="lbbar">
+    <button type="button" id="lbPrev" aria-label="Previous photo">←</button>
+    <span id="lbCount"></span>
+    <button type="button" id="lbNext" aria-label="Next photo">→</button>
+    <button type="button" id="lbClose">Close</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" hidden></div>
@@ -491,7 +526,9 @@ function fmtRange(p) {
   const left = ds.toLocaleDateString(undefined, sameYear ? { month: "long", day: "numeric" } : { year: "numeric", month: "long", day: "numeric" });
   return `${left} – ${fmtDate(e)}`;
 }
-const photoHTML = (p, cls) => validAsset(p.photo) ? `<img class="${cls}" src="/_blob/${p.photo}" alt="" onerror="this.remove()">` : "";
+// Older posts kept one `photo`; newer ones keep a `photos` list whose first entry is the cover
+const postPhotos = p => Array.isArray(p.photos) ? p.photos.filter(validAsset) : validAsset(p.photo) ? [p.photo] : [];
+const photoHTML = (p, cls) => { const ph = postPhotos(p); return ph.length ? `<img class="${cls}" src="/_blob/${ph[0]}" alt="" onerror="this.remove()">` : ""; };
 
 function renderBlog() {
   const main = $("main");
@@ -507,14 +544,15 @@ function renderBlog() {
   main.innerHTML = `<div class="posts">${sortedPosts().map(p => {
     const text = String(p.body || "");
     const excerpt = text.length > 220 ? text.slice(0, 220).replace(/\s+\S*$/, "") + "…" : text;
-    return `<a class="postcard${validAsset(p.photo) ? "" : " nophoto"}" href="#post-${esc(p.id)}">
+    const n = postPhotos(p).length;
+    return `<a class="postcard${n ? "" : " nophoto"}" href="#post-${esc(p.id)}">
       <div>
         <div class="pdate">${esc(fmtRange(p))}</div>
         <h3>${esc(p.title)}</h3>
         ${p.vibe ? `<span class="vibe">vibe: ${esc(p.vibe)}</span>` : ""}
         ${excerpt ? `<p class="excerpt">${esc(excerpt)}</p>` : ""}
       </div>
-      ${photoHTML(p, "pimg")}
+      ${n ? `<div class="pimgwrap">${photoHTML(p, "pimg")}${n > 1 ? `<span class="morephotos">+${n - 1} ${n === 2 ? "photo" : "photos"}</span>` : ""}</div>` : ""}
     </a>`;
   }).join("")}</div>`;
 }
@@ -522,14 +560,17 @@ function renderBlog() {
 function renderPost(p) {
   const canTalk = !!S.comments;
   const sid = esc(p.id);
+  const photos = postPhotos(p);
   $("main").innerHTML = `
     <button class="back quiet" id="backBtn">← All posts</button>
     <article class="post">
-      ${photoHTML(p, "hero-img")}
+      ${photos.length ? `<button class="heroBtn" data-photo="0" aria-label="View photo larger">${photoHTML(p, "hero-img")}</button>` : ""}
       <div class="pdate">${esc(fmtRange(p))}</div>
       <h2>${esc(p.title)}</h2>
       ${p.vibe ? `<span class="vibe">vibe: ${esc(p.vibe)}</span>` : ""}
       <div class="prose${p.body ? "" : " none"}" id="body-${sid}" data-comment-target>${p.body ? esc(p.body) : "Nothing written yet."}</div>
+      ${photos.length > 1 ? `<div class="gallery">${photos.map((id, i) =>
+        `<button data-photo="${i}" aria-label="View photo ${i + 1} of ${photos.length}"><img src="/_blob/${id}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join("")}</div>` : ""}
       <div class="discuss" id="pdiscuss-${sid}" data-comment-target>
         <div><strong>Discussion</strong><p>${canTalk
           ? "Leave a comment or reply to someone else's in the comments panel. Everyone with access to this page can read the conversation."
@@ -544,6 +585,7 @@ function renderPost(p) {
       </div>` : ""}
     </article>`;
   $("backBtn").onclick = () => { location.hash = "blog"; };
+  document.querySelectorAll("[data-photo]").forEach(b => b.onclick = () => openLightbox(photos, +b.dataset.photo));
   if ($("ptalk")) $("ptalk").onclick = () => discuss($("pdiscuss-" + p.id));
   if (S.canEdit) {
     if (S.confirmDelete) { $("delYes").onclick = () => removePost(p); $("delNo").onclick = () => { S.confirmDelete = false; render(); }; }
@@ -551,11 +593,46 @@ function renderPost(p) {
   }
 }
 
-function setPostPreview(src) {
-  $("ppreview").innerHTML = src ? `<img src="${esc(src)}" alt="">` : `<div class="ph">No photo</div>`;
+// ---------- Photo viewer ----------
+const LB = { list: [], i: 0 };
+function openLightbox(list, i) {
+  LB.list = list; LB.i = i; showLightbox();
+  if (!$("lightbox").open) $("lightbox").showModal();
+}
+function showLightbox() {
+  const n = LB.list.length;
+  $("lbImg").src = "/_blob/" + LB.list[LB.i];
+  $("lbCount").textContent = n > 1 ? `${LB.i + 1} / ${n}` : "";
+  $("lbPrev").hidden = $("lbNext").hidden = n < 2;
+}
+const stepLightbox = d => { LB.i = (LB.i + d + LB.list.length) % LB.list.length; showLightbox(); };
+$("lbPrev").onclick = () => stepLightbox(-1);
+$("lbNext").onclick = () => stepLightbox(1);
+$("lbClose").onclick = () => $("lightbox").close();
+$("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) $("lightbox").close(); });
+$("lightbox").addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") stepLightbox(-1);
+  if (e.key === "ArrowRight") stepLightbox(1);
+});
+
+// ---------- Post photos in the form ----------
+const MAX_PHOTOS = 20;
+function renderPhotoGrid() {
+  const g = $("pgrid");
+  g.innerHTML = S.photos.map((it, i) => `
+    <div class="pthumb">
+      <img src="${esc(it.url)}" alt="">
+      ${i === 0 ? `<span class="coverTag">Cover</span>` : `<button type="button" class="mk" data-cover="${i}">Make cover</button>`}
+      <button type="button" class="rm" data-rm="${i}" aria-label="Remove photo">×</button>
+    </div>`).join("") +
+    (S.photos.length < MAX_PHOTOS && S.assets ? `<button type="button" class="paddtile" id="pAddTile"><span>+</span>Add photos</button>` : "");
+  g.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { S.photos.splice(+b.dataset.rm, 1); renderPhotoGrid(); });
+  g.querySelectorAll("[data-cover]").forEach(b => b.onclick = () => { const [it] = S.photos.splice(+b.dataset.cover, 1); S.photos.unshift(it); renderPhotoGrid(); });
+  if ($("pAddTile")) $("pAddTile").onclick = () => $("pPhotoInput").click();
 }
 function openPostForm(p) {
-  S.editingPost = p || null; S.photo = undefined;
+  S.editingPost = p || null;
+  S.photos = (p ? postPhotos(p) : []).map(id => ({ id, url: "/_blob/" + id }));
   const v = p || {};
   $("pformTitle").textContent = p ? "Edit post" : "New post";
   $("psaveBtn").textContent = p ? "Save changes" : "Publish post";
@@ -566,20 +643,31 @@ function openPostForm(p) {
   $("pPhotoInput").value = ""; $("pPhotoInput").disabled = !S.assets; $("pformMsg").textContent = "";
   document.querySelectorAll(".spellbox").forEach(b => { b.hidden = true; b.innerHTML = ""; });
   document.querySelectorAll(".spellBtn").forEach(b => b.hidden = !S.sample);
-  setPostPreview(validAsset(v.photo) ? "/_blob/" + v.photo : null);
+  renderPhotoGrid();
   $("pdlg").showModal();
 }
-async function usePostPhoto(f) {
-  if (!f || !S.assets) return;
+async function addPostPhotos(files) {
+  if (!S.assets || !files.length) return;
   const msg = $("pformMsg"), save = $("psaveBtn");
+  const room = MAX_PHOTOS - S.photos.length;
+  const list = files.slice(0, Math.max(0, room));
+  save.disabled = true;
+  let failed = null;
   try {
-    if (isHeic(f)) { msg.textContent = "Converting your iPhone photo…"; save.disabled = true; }
-    S.photo = await resizeImage(await readablePhoto(f), 1400);
-    setPostPreview(URL.createObjectURL(S.photo)); msg.textContent = "";
-  } catch { S.photo = undefined; msg.textContent = photoError(f); }
-  finally { save.disabled = false; }
+    for (let k = 0; k < list.length; k++) {
+      const f = list[k];
+      msg.textContent = list.length > 1 ? `Adding photo ${k + 1} of ${list.length}…` : isHeic(f) ? "Converting your iPhone photo…" : "Adding photo…";
+      try {
+        const blob = await resizeImage(await readablePhoto(f), 1400);
+        S.photos.push({ blob, url: URL.createObjectURL(blob) });
+        renderPhotoGrid();
+      } catch { failed = f; }
+    }
+    msg.textContent = failed ? photoError(failed)
+      : files.length > list.length ? `A post can have up to ${MAX_PHOTOS} photos, so ${files.length - list.length} weren't added.` : "";
+  } finally { save.disabled = false; }
 }
-$("pPhotoInput").onchange = e => usePostPhoto(e.target.files[0]);
+$("pPhotoInput").onchange = e => { addPostPhotos([...e.target.files]); e.target.value = ""; };
 
 // ---------- Drag-and-drop and paste for photos ----------
 // iPhone photos (HEIC) are converted to JPEG in the browser, since Chrome can't open them directly
@@ -606,9 +694,10 @@ function photoError(f) {
     ? "That iPhone photo couldn't be converted. In Messages, right-click the photo, choose Copy, then click here and press Cmd+V."
     : "That file couldn't be read as a photo. Try a JPG or PNG.";
 }
-function firstImage(list) {
-  return [...(list || [])].find(f => f.type.startsWith("image/") || /\.(heic|heif|jpe?g|png|gif|webp)$/i.test(f.name)) || null;
+function imagesIn(list) {
+  return [...(list || [])].filter(f => f.type.startsWith("image/") || /\.(heic|heif|jpe?g|png|gif|webp)$/i.test(f.name));
 }
+// `use` receives an array of image files (the book cover takes only the first)
 function photoDrop(dialog, use) {
   let depth = 0;
   const on = v => dialog.classList.toggle("dropping", v);
@@ -617,18 +706,18 @@ function photoDrop(dialog, use) {
   dialog.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; on(false); } });
   dialog.addEventListener("drop", e => {
     e.preventDefault(); depth = 0; on(false);
-    const f = firstImage(e.dataTransfer.files);
-    if (f) use(f);
+    const fs = imagesIn(e.dataTransfer.files);
+    if (fs.length) use(fs);
   });
   dialog.addEventListener("paste", e => {
-    const f = firstImage(e.clipboardData && e.clipboardData.files);
-    if (f) { e.preventDefault(); use(f); }
+    const fs = imagesIn(e.clipboardData && e.clipboardData.files);
+    if (fs.length) { e.preventDefault(); use(fs); }
   });
 }
 // Dropping a file anywhere else would make the browser open it and leave the page
 window.addEventListener("dragover", e => e.preventDefault());
 window.addEventListener("drop", e => e.preventDefault());
-photoDrop($("pdlg"), usePostPhoto);
+photoDrop($("pdlg"), addPostPhotos);
 $("pcancelBtn").onclick = () => $("pdlg").close();
 $("pform").onsubmit = async e => {
   e.preventDefault();
@@ -638,14 +727,21 @@ $("pform").onsubmit = async e => {
   const save = $("psaveBtn"), label = save.textContent; save.disabled = true; save.textContent = "Saving…"; $("pformMsg").textContent = "";
   const old = S.editingPost;
   try {
-    let photo = old ? old.photo || null : null;
-    if (S.photo) photo = (await S.assets.upload(S.photo, { type: "image/jpeg" })).id;
+    const fresh = S.photos.filter(it => !it.id).length;
+    let done = 0;
+    for (const it of S.photos) {
+      if (it.id) continue;
+      done++; save.textContent = fresh > 1 ? `Uploading photo ${done} of ${fresh}…` : "Uploading photo…";
+      it.id = (await S.assets.upload(it.blob, { type: "image/jpeg" })).id; // kept on the item so a retry doesn't upload twice
+    }
+    save.textContent = "Saving…";
+    const photos = S.photos.map(it => it.id);
     const id = old ? old.id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     await S.db.collection("posts").doc(id).set({
       title, vibe: $("pVibe").value.trim(), date: $("pDate").value || "", endDate: $("pEndDate").value || "",
-      body: $("pBody").value.trim(), photo, added: old ? old.added : new Date().toISOString(),
+      body: $("pBody").value.trim(), photos, photo: photos[0] || null, added: old ? old.added : new Date().toISOString(),
     });
-    if (old && S.photo && validAsset(old.photo) && old.photo !== photo) S.assets.delete(old.photo).catch(() => {});
+    if (old && S.assets) postPhotos(old).filter(a => !photos.includes(a)).forEach(a => S.assets.delete(a).catch(() => {}));
     $("pdlg").close();
     toast(old ? "Saved your changes." : "Posted!");
     if (location.hash === "#post-" + id) render(); else location.hash = "post-" + id;
@@ -661,7 +757,7 @@ $("pform").onsubmit = async e => {
 async function removePost(p) {
   try {
     await S.db.collection("posts").doc(p.id).delete();
-    if (validAsset(p.photo) && S.assets) S.assets.delete(p.photo).catch(() => {});
+    if (S.assets) postPhotos(p).forEach(a => S.assets.delete(a).catch(() => {}));
     S.confirmDelete = false; location.hash = "blog"; toast("Deleted.");
   } catch { toast("Couldn't delete. Try again."); }
 }
@@ -795,7 +891,7 @@ async function useCover(f) {
   finally { save.disabled = false; }
 }
 $("coverInput").onchange = e => useCover(e.target.files[0]);
-photoDrop($("dlg"), useCover);
+photoDrop($("dlg"), fs => useCover(fs[0]));
 $("cancelBtn").onclick = () => $("dlg").close();
 
 // ---------- Spell check (asks Claude to fix spelling only) ----------
