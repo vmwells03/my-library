@@ -887,8 +887,33 @@ async function useCover(f) {
     if (isHeic(f)) { msg.textContent = "Converting your iPhone photo…"; save.disabled = true; }
     S.cover = await resizeImage(await readablePhoto(f));
     setPreview(URL.createObjectURL(S.cover)); msg.textContent = "";
-  } catch { S.cover = undefined; msg.textContent = photoError(f); }
+  } catch { S.cover = undefined; msg.textContent = photoError(f); return; }
   finally { save.disabled = false; }
+  readCover(S.cover);
+}
+
+// Ask Claude to read the title and author off the cover; only fills boxes that are still empty
+async function readCover(blob) {
+  if (!S.sampleImages || !blob) return;
+  const title = $("fTitle"), author = $("fAuthor"), msg = $("formMsg");
+  if (title.value.trim() && author.value.trim()) return;
+  msg.textContent = "Reading the cover…";
+  try {
+    const out = await S.sample.json(
+      "The image is a photo of a book cover. Read the book's title and the author's name from it. " +
+      "Reply with only JSON like {\"title\": \"...\", \"author\": \"...\"}. Use normal title capitalization, " +
+      "leave out subtitles, series names, taglines and award text, and use an empty string for anything you can't read.",
+      { images: blob, modelTier: "quick" });
+    if (S.cover !== blob || !$("dlg").open) return; // a different photo was picked, or the form closed
+    let filled = false;
+    if (!title.value.trim() && out && typeof out.title === "string" && out.title.trim()) { title.value = out.title.trim().slice(0, 200); filled = true; }
+    if (!author.value.trim() && out && typeof out.author === "string" && out.author.trim()) { author.value = out.author.trim().slice(0, 200); filled = true; }
+    msg.textContent = filled ? "" : "Couldn't read the title from this cover. Type it in instead.";
+    if (filled) toast("Filled in the title and author from the cover. Check they're right.");
+  } catch (err) {
+    if (msg.textContent === "Reading the cover…") msg.textContent = "";
+    if (err && (err.code === "not_granted" || err.code === "images_unavailable")) S.sampleImages = null;
+  }
 }
 $("coverInput").onchange = e => useCover(e.target.files[0]);
 photoDrop($("dlg"), fs => useCover(fs[0]));
@@ -989,6 +1014,7 @@ render();
   const use = n => (window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null));
   const [db, user, assets, comments, sample] = await Promise.all([use("db"), use("user"), use("assets"), use("comments"), use("sample")]);
   S.db = db; S.assets = assets; S.comments = comments; S.sample = sample;
+  S.sampleImages = sample ? ((await sample.limits().catch(() => null)) || {}).images || null : null;
   S.canEdit = user ? !!(await user.canEdit()) : false;
   if (!db) { S.error = "signin"; render(); return; }
   const timer = setTimeout(() => { if (!S.loaded) { S.slow = true; render(); } }, 10000);
