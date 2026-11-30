@@ -32,7 +32,7 @@
   }
   h1, h2, h3 { font-family: var(--display); font-weight: 650; margin: 0; text-wrap: balance; }
   header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; padding-block: 40px 20px; border-bottom: 1px solid var(--line); }
-  h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1.05; letter-spacing: -0.01em; }
+  h1 { color: var(--accent); font-size: clamp(34px, 6vw, 48px); line-height: 1.05; letter-spacing: -0.01em; }
   .count { color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
@@ -104,6 +104,12 @@
   .formbtns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; flex-wrap: wrap; align-items: center; }
   .formmsg { color: #b3402f; font-size: 13px; margin-right: auto; }
   .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .spellrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: -6px; }
+  .spellrow .hint { flex: 1; min-width: 0; }
+  .spellbox { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 12px 14px; display: grid; gap: 10px; }
+  .spellbox .fixed { font-family: var(--read); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; }
+  .spellbox mark { background: transparent; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .spellbox .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 6px; font-size: 14px; max-width: calc(100vw - 32px); z-index: 20; }
 
@@ -158,8 +164,12 @@
         </select>
       </label>
     </div>
-    <label>Summary <textarea id="fSummary" placeholder="What happens in the book?"></textarea></label>
-    <label>Analysis <textarea id="fAnalysis" placeholder="Themes, what worked, what didn't, favorite lines…"></textarea></label>
+    <label>Summary <textarea id="fSummary" spellcheck="true" placeholder="What happens in the book?"></textarea></label>
+    <div class="spellrow"><span class="hint">Misspelled words get a red underline as you type. Right-click one for suggestions.</span><button type="button" class="spellBtn" data-field="fSummary" hidden>Check spelling</button></div>
+    <div class="spellbox" id="spell-fSummary" hidden></div>
+    <label>Analysis <textarea id="fAnalysis" spellcheck="true" placeholder="Themes, what worked, what didn't, favorite lines…"></textarea></label>
+    <div class="spellrow"><span class="hint">Misspelled words get a red underline as you type. Right-click one for suggestions.</span><button type="button" class="spellBtn" data-field="fAnalysis" hidden>Check spelling</button></div>
+    <div class="spellbox" id="spell-fAnalysis" hidden></div>
     <div class="formbtns">
       <span class="formmsg" id="formMsg"></span>
       <button type="button" id="cancelBtn">Cancel</button>
@@ -303,6 +313,8 @@ function openForm(b) {
   $("fDate").value = v.finished || ""; $("fRating").value = String(v.rating || 0);
   $("fSummary").value = v.summary || ""; $("fAnalysis").value = v.analysis || "";
   $("coverInput").value = ""; $("formMsg").textContent = "";
+  document.querySelectorAll(".spellbox").forEach(b => { b.hidden = true; b.innerHTML = ""; });
+  document.querySelectorAll(".spellBtn").forEach(b => b.hidden = !S.sample);
   $("coverInput").disabled = !S.assets;
   setPreview(validAsset(v.cover) ? "/_blob/" + v.cover : null);
   $("dlg").showModal();
@@ -328,6 +340,51 @@ $("coverInput").onchange = async e => {
   catch { S.cover = undefined; $("formMsg").textContent = "That file couldn't be read as a photo. Try a JPG or PNG."; }
 };
 $("cancelBtn").onclick = () => $("dlg").close();
+
+// ---------- Spell check (asks Claude to fix spelling only) ----------
+function markChanges(before, after) {
+  // Word-level comparison so the corrected words can be highlighted
+  const a = before.split(/(\s+)/), b = after.split(/(\s+)/);
+  if (a.length * b.length > 4e6) return esc(after);
+  const dp = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+    dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0, out = "";
+  while (j < b.length) {
+    if (i < a.length && a[i] === b[j]) { out += esc(b[j]); i++; j++; }
+    else if (i < a.length && dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else { out += /^\s+$/.test(b[j]) ? esc(b[j]) : `<mark>${esc(b[j])}</mark>`; j++; }
+  }
+  return out;
+}
+async function checkSpelling(btn) {
+  const field = $(btn.dataset.field), box = $("spell-" + btn.dataset.field);
+  const text = field.value;
+  if (!text.trim()) { box.hidden = false; box.innerHTML = `<span class="hint">Write something first, then check it.</span>`; return; }
+  btn.disabled = true; btn.textContent = "Checking…";
+  box.hidden = false; box.innerHTML = `<span class="hint">Checking spelling…</span>`;
+  try {
+    const prompt = "Correct only the spelling mistakes and obvious typos in the text between the <text> tags. " +
+      "Do not change wording, grammar, style, punctuation, capitalization or line breaks unless a word is misspelled. " +
+      "Reply with the corrected text only, with no tags, quotes or comments.\n\n<text>\n" + text + "\n</text>";
+    let { text: fixed } = await S.sample(prompt, { modelTier: "quick", cache: false });
+    fixed = fixed.replace(/^\s*<text>\s*|\s*<\/text>\s*$/g, "").trim();
+    if (!fixed || fixed === text.trim()) {
+      box.innerHTML = `<span class="hint">No spelling mistakes found.</span>`;
+    } else {
+      box.innerHTML = `<span class="hint">Corrected words are underlined:</span>
+        <div class="fixed">${markChanges(text.trim(), fixed)}</div>
+        <div class="btns"><button type="button" class="primary" data-act="use">Use corrections</button><button type="button" data-act="keep">Keep mine</button></div>`;
+      box.querySelector('[data-act="use"]').onclick = () => { field.value = fixed; box.hidden = true; box.innerHTML = ""; };
+      box.querySelector('[data-act="keep"]').onclick = () => { box.hidden = true; box.innerHTML = ""; };
+    }
+  } catch (err) {
+    const c = err && err.code;
+    if (c === "not_granted") { document.querySelectorAll(".spellBtn").forEach(b => b.hidden = true); S.sample = null; box.hidden = true; box.innerHTML = ""; }
+    else box.innerHTML = `<span class="hint">${c === "rate_limited" ? "Too many checks in a row. Wait a moment and try again." : "Spelling check isn't working right now. Try again in a minute."}</span>`;
+  } finally { btn.disabled = false; btn.textContent = "Check spelling"; }
+}
+document.querySelectorAll(".spellBtn").forEach(btn => btn.onclick = () => checkSpelling(btn));
 $("form").onsubmit = async e => {
   e.preventDefault();
   const title = $("fTitle").value.trim();
@@ -376,8 +433,8 @@ render();
 
 (async () => {
   const use = n => (window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null));
-  const [db, user, assets, comments] = await Promise.all([use("db"), use("user"), use("assets"), use("comments")]);
-  S.db = db; S.assets = assets; S.comments = comments;
+  const [db, user, assets, comments, sample] = await Promise.all([use("db"), use("user"), use("assets"), use("comments"), use("sample")]);
+  S.db = db; S.assets = assets; S.comments = comments; S.sample = sample;
   S.canEdit = user ? !!(await user.canEdit()) : false;
   if (!db) { S.error = "signin"; render(); return; }
   const timer = setTimeout(() => { if (!S.loaded) { S.slow = true; render(); } }, 10000);
