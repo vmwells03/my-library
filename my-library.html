@@ -104,8 +104,8 @@
   .formbtns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; flex-wrap: wrap; align-items: center; }
   .formmsg { color: #b3402f; font-size: 13px; margin-right: auto; }
   .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
-  .spellrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: -6px; }
-  .spellrow .hint { flex: 1; min-width: 0; }
+  .spellrow { display: flex; justify-content: flex-end; margin-top: -6px; }
+  .spellrow:has(.spellBtn[hidden]) { display: none; }
   .spellbox { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 12px 14px; display: grid; gap: 10px; }
   .spellbox .fixed { font-family: var(--read); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; }
   .spellbox mark { background: transparent; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -165,10 +165,10 @@
       </label>
     </div>
     <label>Summary <textarea id="fSummary" spellcheck="true" placeholder="What happens in the book?"></textarea></label>
-    <div class="spellrow"><span class="hint">Misspelled words get a red underline as you type. Right-click one for suggestions.</span><button type="button" class="spellBtn" data-field="fSummary" hidden>Check spelling</button></div>
+    <div class="spellrow"><button type="button" class="spellBtn" data-field="fSummary" hidden>Check spelling</button></div>
     <div class="spellbox" id="spell-fSummary" hidden></div>
     <label>Analysis <textarea id="fAnalysis" spellcheck="true" placeholder="Themes, what worked, what didn't, favorite lines…"></textarea></label>
-    <div class="spellrow"><span class="hint">Misspelled words get a red underline as you type. Right-click one for suggestions.</span><button type="button" class="spellBtn" data-field="fAnalysis" hidden>Check spelling</button></div>
+    <div class="spellrow"><button type="button" class="spellBtn" data-field="fAnalysis" hidden>Check spelling</button></div>
     <div class="spellbox" id="spell-fAnalysis" hidden></div>
     <div class="formbtns">
       <span class="formmsg" id="formMsg"></span>
