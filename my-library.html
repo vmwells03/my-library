@@ -1,7 +1,7 @@
 <title>Just for the Vibes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght,SOFT@9..144,500..650,0..100&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Kaushan+Script&family=Montserrat:wght@700;800&family=Fraunces:opsz,wght,SOFT@9..144,500..650,0..100&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
 <style>
   /* Layout: a reading-room shelf of covers; each book opens to a catalog card with summary, analysis and discussion. */
   :root {
@@ -22,6 +22,9 @@
     --read: "Literata", Georgia, serif;
     --ui: "Inter", system-ui, -apple-system, sans-serif;
     --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+    --brush: "Kaushan Script", "Brush Script MT", cursive;
+    --caps: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --logo: #1f1a17;
     --blush: #f4dcd4;
     --blush-deep: #e9bfb2;
     --sage: #dfe3cf;
@@ -116,14 +119,26 @@
   .spellbox .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
   /* Site nav */
-  .sitenav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 18px 6px; }
-  .brand { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 650; font-size: 20px; color: var(--accent); text-decoration: none; }
-  .navlinks { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .navlinks a, .navlinks span { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500; }
-  .navlinks a:hover { background: var(--blush); }
-  .navlinks a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
-  .navlinks span { color: var(--muted); }
-  .navlinks small { font-family: var(--hand); font-size: 15px; color: var(--accent); margin-left: 2px; }
+  .sitenav { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-block: 22px 8px; }
+  body.home .sitenav { justify-content: center; }
+  body.home .brand { display: none; }
+  .brand { font-family: var(--brush); font-size: 26px; color: var(--logo); text-decoration: none; line-height: 1; }
+  .navlinks { display: flex; gap: 4px 26px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .navlinks a { padding: 6px 0; text-decoration: none; color: var(--logo); font-family: var(--caps); font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; border-bottom: 2px solid transparent; }
+  .navlinks a:hover { border-bottom-color: var(--line); }
+  .navlinks a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Homepage masthead (editorial: wide caps over a brush-script word, underlined tagline) */
+  .masthead { text-align: center; padding-block: 34px 26px; }
+  .mast-top { font-family: var(--caps); font-weight: 800; font-size: clamp(18px, 3.4vw, 34px); letter-spacing: .24em; color: var(--logo); margin: 0 0 -.15em; padding-left: .24em; }
+  .mast-word { font-family: var(--brush); font-weight: 400; font-size: clamp(84px, 17vw, 190px); line-height: .95; color: var(--logo); margin: 0; letter-spacing: -0.01em; transform: rotate(-4deg); }
+  .mast-tag { display: inline-block; margin-top: 18px; max-width: 36em; font-family: var(--caps); font-weight: 700; font-size: clamp(11px, 1.6vw, 14px); letter-spacing: .2em; line-height: 1.7; text-transform: uppercase; color: var(--logo); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-wrap: balance; }
+  .heroimg { position: relative; margin: 6px auto 34px; max-width: 980px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--spine); }
+  .heroimg img, .heroimg svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .heroimg .cap { position: absolute; left: 16px; bottom: 14px; font-family: var(--caps); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+  .heroimg .photoctl { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; }
+  .heroimg .photoctl button, .heroimg .photoctl label { background: rgba(255,253,249,.92); border: 0; font-size: 13px; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 500; color: var(--ink); }
+  @media (max-width: 700px) { .heroimg { aspect-ratio: 4 / 3; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); max-width: none; } }
 
   /* Homepage */
   .hero { position: relative; text-align: center; padding-block: 48px 40px; }
@@ -292,7 +307,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const S = { db: null, assets: null, comments: null, canEdit: false, books: [], loaded: false, posts: [], postsLoaded: false, editingPost: null, photo: undefined, slow: false, error: null, query: "", editing: null, cover: undefined, confirmDelete: false };
+const S = { db: null, assets: null, comments: null, canEdit: false, books: [], loaded: false, posts: [], postsLoaded: false, site: {}, editingPost: null, photo: undefined, slow: false, error: null, query: "", editing: null, cover: undefined, confirmDelete: false };
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.hidden = false;
@@ -324,6 +339,7 @@ function render() {
   document.querySelectorAll("[data-nav]").forEach(a => {
     if (a.dataset.nav === section) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  document.body.classList.toggle("home", view === "home");
   $("libHeader").hidden = section !== "library";
   $("blogHeader").hidden = section !== "blog";
   const pn = S.posts.length;
@@ -362,15 +378,21 @@ function renderHome() {
     : n ? `${n} ${n === 1 ? "book" : "books"} read so far, each with a summary, my thoughts and a discussion.`
     : "The shelves are being stocked. Summaries, thoughts and discussions are on the way.";
   $("main").innerHTML = `
-    <section class="hero">
-      <span class="doodle d1">${DOODLE.heart}</span>
-      <span class="doodle d2">${DOODLE.star}</span>
-      <span class="doodle d3">${DOODLE.star}</span>
-      <span class="doodle d4">${DOODLE.heart}</span>
-      <p class="hello">hi, welcome in!</p>
-      <h1 class="sitename">Just for the Vibes</h1>
-      <p class="intro">My life, I can't even keep up, plus things I've read.</p>
+    <section class="masthead">
+      <p class="mast-top">Just for the</p>
+      <h1 class="mast-word">Vibes</h1>
+      <span class="mast-tag">My life, I can't even keep up, plus things I've read</span>
     </section>
+    <figure class="heroimg" style="margin-top:6px">
+      ${validAsset(S.site.heroPhoto)
+        ? `<img src="/_blob/${S.site.heroPhoto}" alt="San Francisco" onerror="this.replaceWith(goldenGate())">`
+        : goldenGateSVG()}
+      <figcaption class="cap">San Francisco</figcaption>
+      ${S.canEdit && S.assets ? `<div class="photoctl">
+        <label>${validAsset(S.site.heroPhoto) ? "Change photo" : "Use my own photo"}<input type="file" id="heroInput" accept="image/*" hidden></label>
+        ${validAsset(S.site.heroPhoto) ? `<button type="button" id="heroRemove">Remove</button>` : ""}
+      </div>` : ""}
+    </figure>
     <div class="rooms">
       <a class="room" href="#library">
         <div class="fan">${recent.length ? recent.map(b => `<div class="cover">${coverHTML(b)}</div>`).join("") : DOODLE.books}</div>
@@ -386,6 +408,73 @@ function renderHome() {
         <span class="go">read along →</span>
       </a>
     </div>`;
+  if ($("heroInput")) $("heroInput").onchange = e => setHeroPhoto(e.target.files[0]);
+  if ($("heroRemove")) $("heroRemove").onclick = () => setHeroPhoto(null);
+}
+
+// ---------- Homepage photo ----------
+async function setHeroPhoto(file) {
+  const old = S.site.heroPhoto;
+  try {
+    let id = null;
+    if (file) {
+      toast("Uploading photo…");
+      id = (await S.assets.upload(await resizeImage(file, 1800), { type: "image/jpeg" })).id;
+    }
+    await S.db.doc("site/home").set({ ...S.site, heroPhoto: id });
+    if (validAsset(old) && old !== id) S.assets.delete(old).catch(() => {});
+    toast(file ? "Homepage photo updated." : "Photo removed.");
+  } catch (err) {
+    toast(err && err.code === "too_large" ? "That photo is too large. Try a smaller one." : "Couldn't update the photo. Try again.");
+  }
+}
+
+// An illustrated Golden Gate Bridge, shown until a real photo is uploaded
+function goldenGate() { const d = document.createElement("div"); d.innerHTML = goldenGateSVG(); return d.firstElementChild; }
+function goldenGateSVG() {
+  const deck = 600, tL = 520, tR = 1120, top = 200, orange = "#c0432f", dark = "#8f2e21";
+  const q = (x0, y0, cx, cy, x1, y1, x) => { // y on a quadratic curve at horizontal position x
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 30; k++) { const t = (lo + hi) / 2, xt = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1; if (xt < x) lo = t; else hi = t; }
+    const t = lo; return (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+  };
+  const spans = [[-60, 500, 260, 560, tL, top + 8], [tL, top + 8, 820, 950, tR, top + 8], [tR, top + 8, 1380, 560, 1660, 500]];
+  let hangers = "";
+  for (const s of spans) for (let x = Math.max(0, Math.ceil(s[0] / 26) * 26); x <= Math.min(1600, s[4]); x += 26) {
+    if (Math.abs(x - tL) < 30 || Math.abs(x - tR) < 30) continue;
+    hangers += `M${x} ${q(...s, x).toFixed(1)}V${deck}`;
+  }
+  const cables = spans.map(s => `M${s[0]} ${s[1]}Q${s[2]} ${s[3]} ${s[4]} ${s[5]}`).join("");
+  const tower = x => {
+    const legs = `<rect x="${x - 34}" y="${top}" width="22" height="${deck - top + 70}" fill="${orange}"/><rect x="${x + 12}" y="${top}" width="22" height="${deck - top + 70}" fill="${orange}"/>`;
+    const bars = [top, top + 85, top + 175, top + 270].map(y => `<rect x="${x - 34}" y="${y}" width="68" height="16" fill="${dark}"/>`).join("");
+    return legs + bars;
+  };
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of the Golden Gate Bridge">
+    <defs>
+      <linearGradient id="gg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c9b8"/><stop offset=".55" stop-color="#f8e3d3"/><stop offset="1" stop-color="#fbefe4"/></linearGradient>
+      <linearGradient id="gg-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93a9b3"/><stop offset="1" stop-color="#5f7984"/></linearGradient>
+      <filter id="gg-blur"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <rect width="1600" height="900" fill="url(#gg-sky)"/>
+    <circle cx="1270" cy="250" r="70" fill="#f6b59a" opacity=".85"/>
+    <path d="M0 520 C120 430 240 400 380 450 C470 480 520 520 600 560 L600 640 L0 640Z" fill="#9aa68a"/>
+    <path d="M0 560 C140 500 260 480 420 540 L520 600 L0 640Z" fill="#7f8c70"/>
+    <path d="M1040 600 C1150 560 1260 540 1400 560 C1480 570 1550 590 1600 600 L1600 650 L1040 650Z" fill="#a9b39a"/>
+    <rect y="610" width="1600" height="290" fill="url(#gg-sea)"/>
+    <g opacity=".35" stroke="#e9f0f2" stroke-width="3" stroke-linecap="round">
+      <path d="M140 700h120M420 740h160M900 690h90M1180 760h140M640 820h110M1380 830h120M260 860h90"/>
+    </g>
+    <g filter="url(#gg-blur)" fill="#ffffff" opacity=".75">
+      <ellipse cx="200" cy="600" rx="320" ry="40"/><ellipse cx="1420" cy="610" rx="300" ry="36"/><ellipse cx="820" cy="640" rx="260" ry="26"/>
+    </g>
+    <path d="${hangers}" stroke="${orange}" stroke-width="2.4" opacity=".9"/>
+    <path d="${cables}" stroke="${orange}" stroke-width="7" fill="none"/>
+    ${tower(tL)}${tower(tR)}
+    <rect x="0" y="${deck}" width="1600" height="18" fill="${orange}"/>
+    <rect x="0" y="${deck + 18}" width="1600" height="8" fill="${dark}"/>
+    <g filter="url(#gg-blur)" fill="#ffffff" opacity=".55"><ellipse cx="380" cy="300" rx="260" ry="34"/><ellipse cx="1000" cy="380" rx="220" ry="28"/></g>
+  </svg>`;
 }
 
 // ---------- Blog ----------
@@ -749,6 +838,10 @@ render();
     if (!snap.metadata.fromCache) { clearTimeout(timer); S.slow = false; }
     if (!$("dlg").open) render(); else $("count").textContent = `${S.books.length} ${S.books.length === 1 ? "book" : "books"} read`;
   }, err => { clearTimeout(timer); S.error = err.code || "unavailable"; render(); });
+  db.doc("site/home").onSnapshot(snap => {
+    S.site = snap.exists ? { ...snap.data() } : {};
+    if (!$("dlg").open && !$("pdlg").open && document.body.classList.contains("home")) render();
+  }, () => {});
   db.collection("posts").onSnapshot(snap => {
     S.posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.title);
     S.postsLoaded = true;
