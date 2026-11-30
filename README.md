@@ -1,6 +1,10 @@
-# My Library
+# Just for the Vibes
 
-A personal library of every book I've read: a shelf of covers, and for each book a summary, my analysis and a discussion.
+My personal website: a homepage, a blog and a library of every book I've read.
 
-- `my-library.html`: the online version, published on claude.ai. It stores books, cover photos and comments online so other people can read and discuss them.
-- `index.html`: the first, offline version. Open it in a browser and it saves books only in that browser.
+- **Home**: a welcome page that leads to the library and the blog.
+- **Library**: a shelf of book covers. Each book has a summary, my analysis and a discussion.
+- **Blog**: posts with an optional photo, a start and end date, and a "current vibe".
+
+`my-library.html` is the live site, published on claude.ai. Books, posts, photos and comments are stored online there.
+`index.html` is the first, offline version of the library, which saves books only in the browser.

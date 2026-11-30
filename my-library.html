@@ -1,7 +1,7 @@
-<title>My Library</title>
+<title>Just for the Vibes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght,SOFT@9..144,500..650,0..100&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
 <style>
   /* Layout: a reading-room shelf of covers; each book opens to a catalog card with summary, analysis and discussion. */
   :root {
@@ -21,6 +21,10 @@
     --display: "Fraunces", Georgia, "Times New Roman", serif;
     --read: "Literata", Georgia, serif;
     --ui: "Inter", system-ui, -apple-system, sans-serif;
+    --hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+    --blush: #f4dcd4;
+    --blush-deep: #e9bfb2;
+    --sage: #dfe3cf;
   }
   * { box-sizing: border-box; }
   body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--ui); }
@@ -111,6 +115,67 @@
   .spellbox mark { background: transparent; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .spellbox .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
+  /* Site nav */
+  .sitenav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 18px 6px; }
+  .brand { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 650; font-size: 20px; color: var(--accent); text-decoration: none; }
+  .navlinks { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .navlinks a, .navlinks span { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .navlinks a:hover { background: var(--blush); }
+  .navlinks a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+  .navlinks span { color: var(--muted); }
+  .navlinks small { font-family: var(--hand); font-size: 15px; color: var(--accent); margin-left: 2px; }
+
+  /* Homepage */
+  .hero { position: relative; text-align: center; padding-block: 48px 40px; }
+  .hello { font-family: var(--hand); font-size: 28px; color: var(--accent); margin: 0; transform: rotate(-3deg); display: inline-block; }
+  .sitename { font-variation-settings: "SOFT" 100; font-size: clamp(44px, 9vw, 84px); line-height: 1; margin-top: 6px; color: var(--accent); letter-spacing: -0.02em; }
+  .intro { max-width: 46ch; margin: 18px auto 0; font-family: var(--read); font-size: 18px; color: var(--muted); text-wrap: balance; }
+  .doodle { position: absolute; color: var(--blush-deep); pointer-events: none; }
+  .doodle.d1 { left: 6%; top: 34px; width: 46px; transform: rotate(-12deg); }
+  .doodle.d2 { right: 8%; top: 60px; width: 38px; transform: rotate(10deg); color: var(--accent); opacity: .55; }
+  .doodle.d3 { left: 14%; bottom: 12px; width: 30px; color: var(--accent); opacity: .45; }
+  .doodle.d4 { right: 16%; bottom: 8px; width: 44px; transform: rotate(6deg); }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; padding-block: 8px 24px; }
+  .room { position: relative; display: grid; gap: 6px; align-content: start; padding: 26px; border-radius: 22px; background: var(--blush); color: var(--ink); text-decoration: none; min-width: 0; transition: transform .2s ease, box-shadow .2s ease; }
+  a.room:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: var(--shadow); }
+  a.room:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .room.soon { background: var(--sage); }
+  .room h3 { font-variation-settings: "SOFT" 100; font-size: 30px; color: var(--accent); }
+  .room p { margin: 0; color: var(--muted); }
+  .room .go { margin-top: 10px; font-family: var(--hand); font-size: 24px; color: var(--accent); }
+  .room .tag { position: absolute; top: 18px; right: 18px; font-family: var(--hand); font-size: 20px; background: var(--surface); color: var(--accent); padding: 0 12px; border-radius: 999px; transform: rotate(4deg); }
+  .fan { height: 150px; position: relative; margin-bottom: 14px; }
+  .fan .cover { position: absolute; width: 92px; top: 6px; border-radius: 3px 6px 6px 3px; }
+  .fan .cover:nth-child(1) { left: 0; transform: rotate(-8deg); }
+  .fan .cover:nth-child(2) { left: 62px; transform: rotate(1deg); z-index: 2; }
+  .fan .cover:nth-child(3) { left: 124px; transform: rotate(9deg); }
+  .fan svg { height: 140px; width: auto; color: var(--accent); }
+  .fan .ph { font-size: 13px; padding: 8px; }
+
+  /* Blog */
+  .posts { display: grid; gap: 18px; padding-block: 24px 16px; }
+  .postcard { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 22px; align-items: center; padding: 22px 24px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease; }
+  .postcard:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .postcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .postcard.nophoto { grid-template-columns: minmax(0, 1fr); }
+  .postcard .pimg { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+  .postcard h3 { font-size: 27px; color: var(--accent); font-variation-settings: "SOFT" 100; margin-top: 4px; }
+  .postcard > div { min-width: 0; }
+  .pdate { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .vibe { display: inline-block; font-family: var(--hand); font-size: 19px; line-height: 1.4; background: var(--blush); color: var(--accent); padding: 0 12px; border-radius: 999px; transform: rotate(-2deg); margin-top: 8px; }
+  .excerpt { color: var(--muted); margin: 10px 0 0; font-family: var(--read); overflow-wrap: anywhere; }
+  .post { max-width: 720px; margin: 0 auto; padding-block: 4px 24px; }
+  .post .hero-img { width: 100%; max-width: 100%; max-height: 440px; object-fit: cover; border-radius: 18px; margin-bottom: 22px; display: block; }
+  .post h2 { font-size: clamp(32px, 6vw, 50px); line-height: 1.05; color: var(--accent); font-variation-settings: "SOFT" 100; margin-top: 8px; }
+  .post .prose { margin-top: 24px; }
+  .thumb { width: 120px; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--spine); flex: none; display: flex; align-items: center; justify-content: center; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .ph { font-size: 13px; }
+  @media (max-width: 700px) {
+    .postcard { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+    .postcard .pimg { order: -1; }
+  }
+
   .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 6px; font-size: 14px; max-width: calc(100vw - 32px); z-index: 20; }
 
   @media (max-width: 700px) {
@@ -126,7 +191,24 @@
 </style>
 
 <div class="wrap">
-  <header class="top">
+  <nav class="sitenav" aria-label="Site">
+    <a class="brand" href="#">Just for the Vibes</a>
+    <div class="navlinks">
+      <a href="#" data-nav="home">Home</a>
+      <a href="#library" data-nav="library">Library</a>
+      <a href="#blog" data-nav="blog">Blog</a>
+    </div>
+  </nav>
+  <header class="top" id="blogHeader" hidden>
+    <div>
+      <h1>The Blog</h1>
+      <div class="count" id="postCount"></div>
+    </div>
+    <div class="tools" id="blogTools">
+      <button class="primary" id="newPostBtn" hidden>+ New post</button>
+    </div>
+  </header>
+  <header class="top" id="libHeader">
     <div>
       <h1>My Library</h1>
       <div class="count" id="count">Opening the shelf…</div>
@@ -178,12 +260,39 @@
   </form>
 </dialog>
 
+<dialog id="pdlg">
+  <form id="pform">
+    <h2 id="pformTitle">New post</h2>
+    <div class="upload">
+      <div class="thumb" id="ppreview"><div class="ph">No photo</div></div>
+      <label style="flex:1">Photo (optional)
+        <input type="file" id="pPhotoInput" accept="image/*">
+        <span class="hint">Shows at the top of the post.</span>
+      </label>
+    </div>
+    <label>Title <input type="text" id="pTitle" spellcheck="true" required></label>
+    <div class="two">
+      <label>Start date <input type="date" id="pDate"></label>
+      <label>End date <span class="hint">Optional</span><input type="date" id="pEndDate"></label>
+    </div>
+    <label>Current vibe <input type="text" id="pVibe" maxlength="40" spellcheck="true" placeholder="e.g. sleepy but hopeful"></label>
+    <label>Post <textarea id="pBody" spellcheck="true" style="min-height:260px" placeholder="What's going on?"></textarea></label>
+    <div class="spellrow"><button type="button" class="spellBtn" data-field="pBody" hidden>Check spelling</button></div>
+    <div class="spellbox" id="spell-pBody" hidden></div>
+    <div class="formbtns">
+      <span class="formmsg" id="pformMsg"></span>
+      <button type="button" id="pcancelBtn">Cancel</button>
+      <button type="submit" class="primary" id="psaveBtn">Publish post</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const S = { db: null, assets: null, comments: null, canEdit: false, books: [], loaded: false, slow: false, error: null, query: "", editing: null, cover: undefined, confirmDelete: false };
+const S = { db: null, assets: null, comments: null, canEdit: false, books: [], loaded: false, posts: [], postsLoaded: false, editingPost: null, photo: undefined, slow: false, error: null, query: "", editing: null, cover: undefined, confirmDelete: false };
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.hidden = false;
@@ -208,12 +317,207 @@ function render() {
   const n = S.books.length;
   $("count").textContent = !S.loaded ? (S.error ? "" : "Opening the shelf…") : `${n} ${n === 1 ? "book" : "books"} read`;
   $("addBtn").hidden = !S.canEdit || !S.db;
-  const id = location.hash.startsWith("#book-") ? location.hash.slice(6) : null;
+  const h = location.hash;
+  const view = h.startsWith("#book-") ? "book" : h === "#library" ? "library"
+    : h.startsWith("#post-") ? "post" : h === "#blog" ? "blog" : "home";
+  const section = view === "book" ? "library" : view === "post" ? "blog" : view;
+  document.querySelectorAll("[data-nav]").forEach(a => {
+    if (a.dataset.nav === section) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  $("libHeader").hidden = section !== "library";
+  $("blogHeader").hidden = section !== "blog";
+  const pn = S.posts.length;
+  $("postCount").textContent = !S.postsLoaded ? "" : `${pn} ${pn === 1 ? "post" : "posts"}`;
+  $("newPostBtn").hidden = !S.canEdit || !S.db || view !== "blog";
+  if (view === "home") return renderHome();
+  if (section === "blog") {
+    const pid = view === "post" ? h.slice(6) : null;
+    const post = pid && S.posts.find(p => p.id === pid);
+    if (post) return renderPost(post);
+    if (pid && S.postsLoaded) { location.replace("#blog"); return; }
+    return renderBlog();
+  }
+  const id = view === "book" ? h.slice(6) : null;
   const book = id && S.books.find(b => b.id === id);
   $("tools").hidden = !!book;
   if (book) return renderBook(book);
-  if (id && S.loaded) { history.replaceState(null, "", location.pathname + location.search); }
+  if (id && S.loaded) { location.replace("#library"); return; }
   renderShelf();
+}
+
+const DOODLE = {
+  heart: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.2 4.4 2.6C11.6 6.2 13.2 5 15.2 5c3.4 0 5.6 3.4 4 6.8C19.5 16.4 12 21 12 21z"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>`,
+  books: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="14" width="12" height="40" rx="2" fill="#f4dcd4"/><rect x="24" y="8" width="12" height="46" rx="2" fill="#dfe3cf"/><rect x="38" y="16" width="12" height="38" rx="2" transform="rotate(10 44 35)" fill="#e9bfb2"/><path d="M6 55h52"/></svg>`,
+  pen: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 52l4-12 28-28 8 8-28 28z" fill="#fffdf9"/><path d="M40 16l8 8M12 52l12-4"/><path d="M30 56c6-3 12-3 22 0" stroke-dasharray="1 5"/></svg>`,
+};
+
+function renderHome() {
+  const recent = [...S.books]
+    .sort((a, b) => String(b.finished || b.added || "").localeCompare(String(a.finished || a.added || "")))
+    .slice(0, 3);
+  const n = S.books.length;
+  const latest = sortedPosts()[0];
+  const libLine = !S.loaded ? "Summaries, thoughts and discussions about everything I've read."
+    : n ? `${n} ${n === 1 ? "book" : "books"} read so far, each with a summary, my thoughts and a discussion.`
+    : "The shelves are being stocked. Summaries, thoughts and discussions are on the way.";
+  $("main").innerHTML = `
+    <section class="hero">
+      <span class="doodle d1">${DOODLE.heart}</span>
+      <span class="doodle d2">${DOODLE.star}</span>
+      <span class="doodle d3">${DOODLE.star}</span>
+      <span class="doodle d4">${DOODLE.heart}</span>
+      <p class="hello">hi, welcome in!</p>
+      <h1 class="sitename">Just for the Vibes</h1>
+      <p class="intro">My life, I can't even keep up, plus things I've read.</p>
+    </section>
+    <div class="rooms">
+      <a class="room" href="#library">
+        <div class="fan">${recent.length ? recent.map(b => `<div class="cover">${coverHTML(b)}</div>`).join("") : DOODLE.books}</div>
+        <h3>My Library</h3>
+        <p>${libLine}</p>
+        <span class="go">step inside →</span>
+      </a>
+      <a class="room soon" href="#blog">
+        ${latest ? `<span class="tag">new post!</span>` : ""}
+        <div class="fan">${DOODLE.pen}</div>
+        <h3>Blog</h3>
+        <p>${latest ? `Latest: <strong>${esc(latest.title)}</strong>` : "Little posts about life, reading and whatever else is on my mind."}</p>
+        <span class="go">read along →</span>
+      </a>
+    </div>`;
+}
+
+// ---------- Blog ----------
+const postDate = p => p.date || String(p.added || "").slice(0, 10);
+const sortedPosts = () => [...S.posts].sort((a, b) => postDate(b).localeCompare(postDate(a)) || String(b.added || "").localeCompare(String(a.added || "")));
+function fmtRange(p) {
+  const s = postDate(p), e = p.endDate;
+  if (!e || e === s) return fmtDate(s);
+  if (!s) return fmtDate(e);
+  const ds = new Date(s + "T00:00"), de = new Date(e + "T00:00");
+  const sameYear = ds.getFullYear() === de.getFullYear();
+  const left = ds.toLocaleDateString(undefined, sameYear ? { month: "long", day: "numeric" } : { year: "numeric", month: "long", day: "numeric" });
+  return `${left} – ${fmtDate(e)}`;
+}
+const photoHTML = (p, cls) => validAsset(p.photo) ? `<img class="${cls}" src="/_blob/${p.photo}" alt="" onerror="this.remove()">` : "";
+
+function renderBlog() {
+  const main = $("main");
+  if (S.error) { main.innerHTML = `<div class="state"><h2>The blog can't be opened here</h2><p>${S.error === "signin" ? "Sign in to claude.ai to read the blog." : "The blog couldn't load. Try reloading the page in a minute."}</p></div>`; return; }
+  if (!S.postsLoaded) { main.innerHTML = `<div class="state"><p>Loading posts…</p></div>`; return; }
+  if (!S.posts.length) {
+    main.innerHTML = S.canEdit
+      ? `<div class="state"><h2>No posts yet</h2><p>Write your first one: what's going on, what you're into, how you're feeling. Everyone you share this page with can read it and join the discussion.</p><button class="primary" id="firstPost">+ Write your first post</button></div>`
+      : `<div class="state"><h2>No posts yet</h2><p>Check back soon.</p></div>`;
+    if ($("firstPost")) $("firstPost").onclick = () => openPostForm();
+    return;
+  }
+  main.innerHTML = `<div class="posts">${sortedPosts().map(p => {
+    const text = String(p.body || "");
+    const excerpt = text.length > 220 ? text.slice(0, 220).replace(/\s+\S*$/, "") + "…" : text;
+    return `<a class="postcard${validAsset(p.photo) ? "" : " nophoto"}" href="#post-${esc(p.id)}">
+      <div>
+        <div class="pdate">${esc(fmtRange(p))}</div>
+        <h3>${esc(p.title)}</h3>
+        ${p.vibe ? `<span class="vibe">vibe: ${esc(p.vibe)}</span>` : ""}
+        ${excerpt ? `<p class="excerpt">${esc(excerpt)}</p>` : ""}
+      </div>
+      ${photoHTML(p, "pimg")}
+    </a>`;
+  }).join("")}</div>`;
+}
+
+function renderPost(p) {
+  const canTalk = !!S.comments;
+  const sid = esc(p.id);
+  $("main").innerHTML = `
+    <button class="back quiet" id="backBtn">← All posts</button>
+    <article class="post">
+      ${photoHTML(p, "hero-img")}
+      <div class="pdate">${esc(fmtRange(p))}</div>
+      <h2>${esc(p.title)}</h2>
+      ${p.vibe ? `<span class="vibe">vibe: ${esc(p.vibe)}</span>` : ""}
+      <div class="prose${p.body ? "" : " none"}" id="body-${sid}" data-comment-target>${p.body ? esc(p.body) : "Nothing written yet."}</div>
+      <div class="discuss" id="pdiscuss-${sid}" data-comment-target>
+        <div><strong>Discussion</strong><p>${canTalk
+          ? "Leave a comment or reply to someone else's in the comments panel. Everyone with access to this page can read the conversation."
+          : "Open the comments panel to read and join the conversation about this post."}</p></div>
+        ${canTalk ? `<button class="primary" id="ptalk">Leave a comment</button>` : ""}
+      </div>
+      ${S.canEdit ? `<div class="owner-row">
+        ${S.confirmDelete
+          ? `<span>Delete "${esc(p.title)}" for everyone? This can't be undone.</span>
+             <button class="danger" id="delYes">Yes, delete</button><button id="delNo">Keep it</button>`
+          : `<button id="editBtn">Edit post</button><button class="danger" id="delBtn">Delete</button>`}
+      </div>` : ""}
+    </article>`;
+  $("backBtn").onclick = () => { location.hash = "blog"; };
+  if ($("ptalk")) $("ptalk").onclick = () => discuss($("pdiscuss-" + p.id));
+  if (S.canEdit) {
+    if (S.confirmDelete) { $("delYes").onclick = () => removePost(p); $("delNo").onclick = () => { S.confirmDelete = false; render(); }; }
+    else { $("editBtn").onclick = () => openPostForm(p); $("delBtn").onclick = () => { S.confirmDelete = true; render(); }; }
+  }
+}
+
+function setPostPreview(src) {
+  $("ppreview").innerHTML = src ? `<img src="${esc(src)}" alt="">` : `<div class="ph">No photo</div>`;
+}
+function openPostForm(p) {
+  S.editingPost = p || null; S.photo = undefined;
+  const v = p || {};
+  $("pformTitle").textContent = p ? "Edit post" : "New post";
+  $("psaveBtn").textContent = p ? "Save changes" : "Publish post";
+  $("pTitle").value = v.title || ""; $("pVibe").value = v.vibe || "";
+  $("pDate").value = v.date || new Date().toISOString().slice(0, 10);
+  $("pEndDate").value = v.endDate || "";
+  $("pBody").value = v.body || "";
+  $("pPhotoInput").value = ""; $("pPhotoInput").disabled = !S.assets; $("pformMsg").textContent = "";
+  document.querySelectorAll(".spellbox").forEach(b => { b.hidden = true; b.innerHTML = ""; });
+  document.querySelectorAll(".spellBtn").forEach(b => b.hidden = !S.sample);
+  setPostPreview(validAsset(v.photo) ? "/_blob/" + v.photo : null);
+  $("pdlg").showModal();
+}
+$("pPhotoInput").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { S.photo = await resizeImage(f, 1400); setPostPreview(URL.createObjectURL(S.photo)); $("pformMsg").textContent = ""; }
+  catch { S.photo = undefined; $("pformMsg").textContent = "That file couldn't be read as a photo. Try a JPG or PNG."; }
+};
+$("pcancelBtn").onclick = () => $("pdlg").close();
+$("pform").onsubmit = async e => {
+  e.preventDefault();
+  const title = $("pTitle").value.trim();
+  if (!title) { $("pformMsg").textContent = "Give your post a title first."; return; }
+  if ($("pEndDate").value && $("pDate").value && $("pEndDate").value < $("pDate").value) { $("pformMsg").textContent = "The end date is before the start date."; return; }
+  const save = $("psaveBtn"), label = save.textContent; save.disabled = true; save.textContent = "Saving…"; $("pformMsg").textContent = "";
+  const old = S.editingPost;
+  try {
+    let photo = old ? old.photo || null : null;
+    if (S.photo) photo = (await S.assets.upload(S.photo, { type: "image/jpeg" })).id;
+    const id = old ? old.id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    await S.db.collection("posts").doc(id).set({
+      title, vibe: $("pVibe").value.trim(), date: $("pDate").value || "", endDate: $("pEndDate").value || "",
+      body: $("pBody").value.trim(), photo, added: old ? old.added : new Date().toISOString(),
+    });
+    if (old && S.photo && validAsset(old.photo) && old.photo !== photo) S.assets.delete(old.photo).catch(() => {});
+    $("pdlg").close();
+    toast(old ? "Saved your changes." : "Posted!");
+    if (location.hash === "#post-" + id) render(); else location.hash = "post-" + id;
+  } catch (err) {
+    const c = err && err.code;
+    $("pformMsg").textContent =
+      c === "too_large" ? "That photo is too large. Try a smaller one." :
+      c === "quota_exceeded" || c === "quota_or_state" ? "The site's storage is full. Delete something to make room." :
+      c === "invalid_argument" ? "You don't have permission to post here." :
+      "Couldn't save. Check your connection and try again.";
+  } finally { save.disabled = false; save.textContent = label; }
+};
+async function removePost(p) {
+  try {
+    await S.db.collection("posts").doc(p.id).delete();
+    if (validAsset(p.photo) && S.assets) S.assets.delete(p.photo).catch(() => {});
+    S.confirmDelete = false; location.hash = "blog"; toast("Deleted.");
+  } catch { toast("Couldn't delete. Try again."); }
 }
 
 function renderShelf() {
@@ -283,7 +587,7 @@ function renderBook(b) {
         </div>` : ""}
       </div>
     </article>`;
-  $("backBtn").onclick = () => { location.hash = ""; };
+  $("backBtn").onclick = () => { location.hash = "library"; };
   document.querySelectorAll("[data-talk]").forEach(btn => btn.onclick = () => discuss($(btn.dataset.talk)));
   if (S.canEdit) {
     if (S.confirmDelete) { $("delYes").onclick = () => removeBook(b); $("delNo").onclick = () => { S.confirmDelete = false; render(); }; }
@@ -421,12 +725,13 @@ async function removeBook(b) {
   try {
     await S.db.collection("books").doc(b.id).delete();
     if (validAsset(b.cover) && S.assets) S.assets.delete(b.cover).catch(() => {});
-    S.confirmDelete = false; location.hash = ""; toast("Deleted.");
+    S.confirmDelete = false; location.hash = "library"; toast("Deleted.");
   } catch { toast("Couldn't delete. Try again."); }
 }
 
 // ---------- Start ----------
 $("addBtn").onclick = () => openForm();
+$("newPostBtn").onclick = () => openPostForm();
 $("search").oninput = e => { S.query = e.target.value; renderShelf(); };
 window.addEventListener("hashchange", () => { S.confirmDelete = false; render(); window.scrollTo(0, 0); });
 render();
@@ -444,5 +749,10 @@ render();
     if (!snap.metadata.fromCache) { clearTimeout(timer); S.slow = false; }
     if (!$("dlg").open) render(); else $("count").textContent = `${S.books.length} ${S.books.length === 1 ? "book" : "books"} read`;
   }, err => { clearTimeout(timer); S.error = err.code || "unavailable"; render(); });
+  db.collection("posts").onSnapshot(snap => {
+    S.posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.title);
+    S.postsLoaded = true;
+    if (!$("dlg").open && !$("pdlg").open) render();
+  }, err => { S.error = err.code || "unavailable"; render(); });
 })();
 </script>
