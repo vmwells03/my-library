@@ -1,7 +1,9 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Just for the Vibes</title>
+<meta name="claude:search" content="A personal website with a homepage, a library of books read and a blog. Readers browse book covers, open summaries and analysis, read posts with photos, and join discussions. The owner adds books and writes posts, with bold text, in the page. Warm cream and brick-red look. Also: book log, reading journal, personal blog.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Kaushan+Script&family=Montserrat:wght@700;800&family=Fraunces:opsz,wght,SOFT@9..144,500..650,0..100&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Kaushan+Script&family=Montserrat:wght@700;800&family=Fraunces:opsz,wght,SOFT@9..144,500..650,0..100&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
 <style>
   /* Layout: a reading-room shelf of covers; each book opens to a catalog card with summary, analysis and discussion. */
   :root {
@@ -99,6 +101,31 @@
   .discuss strong { color: var(--ink); font-family: var(--display); font-size: 19px; font-weight: 650; display: block; }
   .owner-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; align-items: center; }
 
+  /* Discussion: class-forum style posts with names and nested replies */
+  .talk { margin-top: 38px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .talk .parthead h3 { font-size: 26px; color: var(--accent); }
+  .talkn { color: var(--muted); font-size: 13px; }
+  .dbox { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .dbox textarea { min-height: 96px; }
+  .dboxfoot { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+  .dboxfoot .who { margin-right: auto; color: var(--muted); font-size: 13px; }
+  .dboxfoot .err { flex-basis: 100%; color: #b3402f; font-size: 13px; }
+  .dlist { display: grid; gap: 14px; margin-top: 20px; }
+  .dpost { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .dava { width: 40px; height: 40px; border-radius: 999px; background: var(--blush); color: var(--accent); display: grid; place-content: center; font-weight: 600; font-size: 14px; }
+  .dhead { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+  .dname { font-weight: 600; overflow-wrap: anywhere; }
+  .dtime { color: var(--muted); font-size: 13px; }
+  .dtext { font-family: var(--read); font-size: 16px; line-height: 1.65; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dtext.gone { color: var(--muted); font-style: italic; font-size: 14px; }
+  .dacts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 14px; }
+  .dacts .quiet { padding: 4px 6px 4px 0; }
+  .dacts .reply { color: var(--accent); }
+  .dkids { display: grid; gap: 12px; margin-left: 28px; }
+  .dkids .dkids .dkids { margin-left: 0; }
+  .dnode { display: grid; gap: 12px; min-width: 0; }
+  @media (max-width: 700px) { .dkids { margin-left: 14px; } .dpost { padding: 12px; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; } .dava { width: 32px; height: 32px; font-size: 12px; } }
+
   /* Form */
   dialog { border: 0; border-radius: 10px; padding: 0; width: min(640px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
   dialog::backdrop { background: var(--scrim); }
@@ -188,7 +215,12 @@
   /* Post editor: writing and photos as blocks */
   .storyField { display: grid; gap: 8px; }
   .story-editor { display: grid; gap: 6px; }
-  .blk.text textarea { min-height: 120px; resize: none; overflow: hidden; font-size: 17px; }
+  .rich { min-height: 120px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-family: var(--read); font-size: 17px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+  .rich:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rich.empty::before { content: attr(data-placeholder); color: var(--muted); float: left; height: 0; pointer-events: none; }
+  .rich b, .rich strong, .storytext strong { font-weight: 700; }
+  .boldBtn { margin-right: auto; min-width: 40px; font-weight: 700; }
+  .boldBtn[aria-pressed="true"] { background: var(--blush); border-color: var(--accent); color: var(--accent); }
   .blkfoot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .blkfoot:empty { display: none; }
   .blk.photo { position: relative; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
@@ -336,7 +368,7 @@
     </div>
     <label>Current vibe <input type="text" id="pVibe" maxlength="40" spellcheck="true" placeholder="e.g. sleepy but hopeful"></label>
     <div class="storyField">
-      <div class="plabel">Your post <span class="hint">Write, then add photos wherever you want them with + Photo. You can also drag photos into the post, or paste one with Cmd+V right where your cursor is.</span></div>
+      <div class="plabel">Your post <span class="hint">Write, then add photos wherever you want them with + Photo. You can also drag photos into the post, or paste one with Cmd+V right where your cursor is. To make words bold, select them and press Cmd+B or Ctrl+B.</span></div>
       <div class="story-editor" id="storyEd"></div>
       <input type="file" id="pPhotoInput" accept="image/*,.heic,.heif" multiple hidden>
     </div>
@@ -363,7 +395,8 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const S = { db: null, assets: null, comments: null, canEdit: false, books: [], loaded: false, posts: [], postsLoaded: false, site: {}, editingPost: null, photo: undefined, slow: false, error: null, query: "", editing: null, cover: undefined, confirmDelete: false };
+const S = { db: null, assets: null, comments: null, canEdit: false, books: [], loaded: false, posts: [], postsLoaded: false, site: {}, editingPost: null, photo: undefined, slow: false, error: null, query: "", editing: null, cover: undefined, confirmDelete: false,
+  user: null, me: null, talk: {}, talkLoaded: false, talkError: false, names: {}, drafts: {}, replyTo: null, delPost: null, talkBusy: false, talkMsg: "" };
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.hidden = false;
@@ -588,10 +621,12 @@ function blocksFromPost(p) {
   ph.slice(1).forEach(id => out.push({ type: "photo", id, url: "/_blob/" + id, caption: "" }));
   return out;
 }
-const parasHTML = t => t.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("");
+// Bold writing is stored as <b>…</b> inside a block's text, never running across a line break. Everything else is escaped.
+const richHTML = t => esc(t).replace(/&lt;b&gt;(.*?)&lt;\/b&gt;/g, "<strong>$1</strong>");
+const plainText = t => t.replace(/<b>(.*?)<\/b>/g, "$1");
+const parasHTML = t => t.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${richHTML(x)}</p>`).join("");
 
 function renderPost(p) {
-  const canTalk = !!S.comments;
   const sid = esc(p.id);
   const blocks = blocksFromPost(p).filter(b => b.type === "photo" || b.text.trim());
   const photos = blocks.filter(b => b.type === "photo").map(b => b.id);
@@ -607,12 +642,7 @@ function renderPost(p) {
       <h2>${esc(p.title)}</h2>
       ${p.vibe ? `<span class="vibe">vibe: ${esc(p.vibe)}</span>` : ""}
       <div class="story">${story || `<div class="prose none">Nothing written yet.</div>`}</div>
-      <div class="discuss" id="pdiscuss-${sid}" data-comment-target>
-        <div><strong>Discussion</strong><p>${canTalk
-          ? "Leave a comment or reply to someone else's in the comments panel. Everyone with access to this page can read the conversation."
-          : "Open the comments panel to read and join the conversation about this post."}</p></div>
-        ${canTalk ? `<button class="primary" id="ptalk">Leave a comment</button>` : ""}
-      </div>
+      <section class="talk" id="talk" data-thread="post-${sid}"></section>
       ${S.canEdit ? `<div class="owner-row">
         ${S.confirmDelete
           ? `<span>Delete "${esc(p.title)}" for everyone? This can't be undone.</span>
@@ -622,7 +652,7 @@ function renderPost(p) {
     </article>`;
   $("backBtn").onclick = () => { location.hash = "blog"; };
   document.querySelectorAll("[data-photo]").forEach(b => b.onclick = () => openLightbox(photos, +b.dataset.photo));
-  if ($("ptalk")) $("ptalk").onclick = () => discuss($("pdiscuss-" + p.id));
+  paintTalk();
   if (S.canEdit) {
     if (S.confirmDelete) { $("delYes").onclick = () => removePost(p); $("delNo").onclick = () => { S.confirmDelete = false; render(); }; }
     else { $("editBtn").onclick = () => openPostForm(p); $("delBtn").onclick = () => { S.confirmDelete = true; render(); }; }
@@ -659,7 +689,7 @@ const photoCount = () => S.blocks.filter(b => b.type === "photo").length;
 function syncBlocks() {
   document.querySelectorAll("#storyEd [data-b]").forEach(el => {
     const b = S.blocks[+el.dataset.b]; if (!b) return;
-    if (b.type === "text") b.text = el.querySelector("textarea").value;
+    if (b.type === "text") b.text = el.querySelector(".rich").value;
     else b.caption = el.querySelector("input").value;
   });
 }
@@ -689,9 +719,71 @@ function movePhoto(i, dir) {
   }
   [S.blocks[i], S.blocks[j]] = [S.blocks[j], S.blocks[i]];
 }
-function growTextarea(ta) { ta.style.height = "auto"; ta.style.height = Math.max(120, ta.scrollHeight + 2) + "px"; }
-function renderStoryEditor(focusIdx) {
-  tidyBlocks();
+// Read what's typed in a writing box back as text, with <b> around bold words
+function readRich(root) {
+  const lines = [[]];
+  let dirty = false, brk = false;
+  const isBlock = n => /^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE)$/.test(n.nodeName);
+  const inline = () => { if (brk) { lines.push([]); brk = false; } dirty = true; };
+  const endsLine = n => { // a <br> that only holds an empty line open
+    while (n !== root && !isBlock(n)) { if (n.nextSibling) return isBlock(n.nextSibling); n = n.parentNode; }
+    return true;
+  };
+  const walk = (node, bold) => node.childNodes.forEach(n => {
+    if (n.nodeType === 3) {
+      if (!n.data) return;
+      inline();
+      n.data.replace(/\u00a0/g, " ").split("\n").forEach((t, i) => { if (i) lines.push([]); if (t) lines[lines.length - 1].push([t, bold]); });
+    } else if (n.nodeName === "BR") {
+      inline(); if (!endsLine(n)) lines.push([]);
+    } else if (n.nodeType === 1) {
+      const w = n.style.fontWeight, on = w ? w === "bold" || +w >= 600 : bold || n.nodeName === "B" || n.nodeName === "STRONG";
+      if (!isBlock(n)) return walk(n, on);
+      if (dirty) brk = true;
+      walk(n, on);
+      if (dirty) brk = true;
+    }
+  });
+  walk(root, false);
+  return lines.map(line => {
+    let out = "", open = false;
+    for (const [t, b] of line) {
+      const want = t.trim() ? b : open && b;
+      if (want !== open) { out += want ? "<b>" : "</b>"; open = want; }
+      out += t;
+    }
+    return out + (open ? "</b>" : "");
+  }).join("\n");
+}
+function setupRich(el, text) {
+  const mark = () => el.classList.toggle("empty", !el.textContent && el.querySelectorAll("div,br").length < 2);
+  // `value` works like a textarea's, so spell check and saving can treat both the same
+  Object.defineProperty(el, "value", { get: () => readRich(el), set: v => { el.innerHTML = richHTML(v); mark(); } });
+  el.value = text;
+  el.oninput = mark;
+  el.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "b") { e.preventDefault(); toggleBold(el); }
+  });
+  el.addEventListener("beforeinput", e => { if (/^format(?!Bold)/.test(e.inputType)) e.preventDefault(); }); // only bold is kept
+  el.addEventListener("paste", e => {
+    if (imagesIn(e.clipboardData.files).length) return; // photos are handled by the dialog
+    e.preventDefault();
+    document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n"));
+  });
+}
+function toggleBold(el) {
+  if (document.activeElement !== el) el.focus();
+  document.execCommand("styleWithCSS", false, false);
+  document.execCommand("bold");
+  showBold();
+}
+function showBold() {
+  document.querySelectorAll("#storyEd .boldBtn").forEach(b =>
+    b.setAttribute("aria-pressed", String(document.activeElement === $(b.dataset.bold) && document.queryCommandState("bold"))));
+}
+document.addEventListener("selectionchange", showBold);
+function renderStoryEditor(focusIdx, keepSplit) {
+  if (!keepSplit) tidyBlocks();
   const canPhoto = !!S.assets && photoCount() < MAX_PHOTOS;
   const ins = i => {
     const prev = S.blocks[i - 1], next = S.blocks[i];
@@ -702,8 +794,8 @@ function renderStoryEditor(focusIdx) {
   const last = S.blocks.length - 1;
   $("storyEd").innerHTML = S.blocks.map((b, i) => ins(i) + (b.type === "text"
     ? `<div class="blk text" data-b="${i}">
-        <textarea id="blk-${i}" spellcheck="true" aria-label="Writing" placeholder="${i === 0 ? "What's going on?" : "Keep writing…"}">${esc(b.text)}</textarea>
-        <div class="blkfoot">${S.sample ? `<button type="button" class="spellBtn" data-field="blk-${i}">Check spelling</button>` : ""}${last > 0 && (b.text.trim() || i !== last) ? `<button type="button" class="quiet" data-rm="${i}">Remove this text</button>` : ""}</div>
+        <div class="rich" id="blk-${i}" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" aria-label="Writing" data-placeholder="${i === 0 ? "What's going on?" : "Keep writing…"}"></div>
+        <div class="blkfoot"><button type="button" class="boldBtn" data-bold="blk-${i}" aria-label="Bold" aria-pressed="false" title="Bold (Cmd+B or Ctrl+B)">B</button>${S.sample ? `<button type="button" class="spellBtn" data-field="blk-${i}">Check spelling</button>` : ""}${last > 0 && (b.text.trim() || i !== last) ? `<button type="button" class="quiet" data-rm="${i}">Remove this text</button>` : ""}</div>
         <div class="spellbox" id="spell-blk-${i}" hidden></div>
       </div>`
     : `<div class="blk photo" data-b="${i}">
@@ -721,7 +813,8 @@ function renderStoryEditor(focusIdx) {
   ed.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { syncBlocks(); S.blocks.splice(+b.dataset.rm, 1); renderStoryEditor(); });
   ed.querySelectorAll("[data-move]").forEach(b => b.onclick = () => { syncBlocks(); movePhoto(+b.dataset.i, +b.dataset.move); renderStoryEditor(); });
   ed.querySelectorAll(".spellBtn").forEach(btn => btn.onclick = () => checkSpelling(btn));
-  ed.querySelectorAll("textarea").forEach(ta => { growTextarea(ta); ta.oninput = () => growTextarea(ta); });
+  ed.querySelectorAll(".rich").forEach(el => setupRich(el, S.blocks[+el.closest("[data-b]").dataset.b].text));
+  ed.querySelectorAll(".boldBtn").forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => toggleBold($(b.dataset.bold)); });
   if (focusIdx != null && $("blk-" + focusIdx)) $("blk-" + focusIdx).focus();
 }
 function openPostForm(p) {
@@ -818,13 +911,16 @@ photoDrop($("pdlg"), (fs, e) => {
   if (el) {
     const i = +el.dataset.b, b = S.blocks[i];
     at = i + 1;
-    if (e.type === "paste" && b.type === "text") {
-      const c = el.querySelector("textarea").selectionStart, t = b.text;
-      if (c <= 0 && t.trim()) at = i;
-      else if (c < t.length && t.slice(c).trim()) {
-        b.text = t.slice(0, c).trimEnd();
-        S.blocks.splice(i + 1, 0, { type: "text", text: t.slice(c).trimStart() });
-        renderStoryEditor();
+    const box = el.querySelector(".rich"), sel = getSelection();
+    if (e.type === "paste" && b.type === "text" && sel.rangeCount && box.contains(sel.anchorNode)) {
+      const cur = sel.getRangeAt(0);
+      const part = set => { const r = document.createRange(), d = document.createElement("div"); r.selectNodeContents(box); set(r); d.append(r.cloneContents()); return readRich(d).trim(); };
+      const before = part(r => r.setEnd(cur.startContainer, cur.startOffset)), after = part(r => r.setStart(cur.startContainer, cur.startOffset));
+      if (!before && after) at = i;
+      else if (after) {
+        b.text = before;
+        S.blocks.splice(i + 1, 0, { type: "text", text: after });
+        renderStoryEditor(null, true); // stay split so the photo lands in between
       }
     }
   }
@@ -853,7 +949,7 @@ $("pform").onsubmit = async e => {
       ? { type: "photo", id: b.id, caption: String(b.caption || "").trim() }
       : { type: "text", text: b.text.trim() });
     const photos = stored.filter(b => b.type === "photo").map(b => b.id);
-    const body = stored.filter(b => b.type === "text").map(b => b.text).join("\n\n");
+    const body = stored.filter(b => b.type === "text").map(b => plainText(b.text)).join("\n\n");
     const id = old ? old.id : "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     await S.db.collection("posts").doc(id).set({
       title, vibe: $("pVibe").value.trim(), date: $("pDate").value || "", endDate: $("pEndDate").value || "",
@@ -914,7 +1010,7 @@ function renderBook(b) {
   const no = catalogNumbers()[b.id];
   const meta = [b.author && `by ${esc(b.author)}`, b.finished && `Finished ${fmtDate(b.finished)}`].filter(Boolean).join(" · ");
   const prose = t => t ? `<div class="prose">${esc(t)}</div>` : `<div class="prose none">Nothing written yet.</div>`;
-  const canTalk = !!S.comments;
+  const canTalk = !!S.me;
   const sid = esc(b.id);
   $("main").innerHTML = `
     <button class="back quiet" id="backBtn">← All books</button>
@@ -926,19 +1022,14 @@ function renderBook(b) {
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         ${b.rating ? `<div class="stars" aria-label="${b.rating} out of 5 stars">${stars(b.rating)}</div>` : ""}
         <section class="part" id="summary-${sid}" data-comment-target>
-          <div class="parthead"><h3>Summary</h3>${canTalk ? `<button class="quiet" data-talk="summary-${sid}">Comment on this</button>` : ""}</div>
+          <div class="parthead"><h3>Summary</h3>${canTalk ? `<button class="quiet" data-talk>Discuss this</button>` : ""}</div>
           ${prose(b.summary)}
         </section>
         <section class="part" id="analysis-${sid}" data-comment-target>
-          <div class="parthead"><h3>Analysis</h3>${canTalk ? `<button class="quiet" data-talk="analysis-${sid}">Comment on this</button>` : ""}</div>
+          <div class="parthead"><h3>Analysis</h3>${canTalk ? `<button class="quiet" data-talk>Discuss this</button>` : ""}</div>
           ${prose(b.analysis)}
         </section>
-        <div class="discuss" id="discuss-${sid}" data-comment-target>
-          <div><strong>Discussion</strong><p>${canTalk
-            ? "Start a thread about this book, or reply to one in the comments panel. Everyone with access to this page can read the conversation."
-            : "Open the comments panel to read and join the conversation about this book."}</p></div>
-          ${canTalk ? `<button class="primary" data-talk="discuss-${sid}">Start a discussion</button>` : ""}
-        </div>
+        <section class="talk" id="talk" data-thread="book-${sid}"></section>
         ${S.canEdit ? `<div class="owner-row" id="ownerRow">
           ${S.confirmDelete
             ? `<span>Delete "${esc(b.title)}" and its cover for everyone? This can't be undone.</span>
@@ -948,21 +1039,125 @@ function renderBook(b) {
       </div>
     </article>`;
   $("backBtn").onclick = () => { location.hash = "library"; };
-  document.querySelectorAll("[data-talk]").forEach(btn => btn.onclick = () => discuss($(btn.dataset.talk)));
+  paintTalk();
+  document.querySelectorAll("[data-talk]").forEach(btn => btn.onclick = () => { const t = $("talk-new"); if (t) { t.scrollIntoView({ block: "center" }); t.focus({ preventScroll: true }); } });
   if (S.canEdit) {
     if (S.confirmDelete) { $("delYes").onclick = () => removeBook(b); $("delNo").onclick = () => { S.confirmDelete = false; render(); }; }
     else { $("editBtn").onclick = () => openForm(b); $("delBtn").onclick = () => { S.confirmDelete = true; render(); }; }
   }
 }
 
-async function discuss(el) {
-  if (!S.comments || !el) return;
+// ---------- Discussion ----------
+// Each person has one document, discussion/<their id>, holding all their posts: { items: { <postId>: { thread, parent, text, at, deleted } } }.
+// The access rules let people write only their own document, so a post's name is always really its author's.
+const MAX_POST = 5000;
+function threadPosts(thread) {
+  const out = [];
+  for (const [uid, items] of Object.entries(S.talk))
+    for (const [id, it] of Object.entries(items))
+      if (it && typeof it === "object" && it.thread === thread)
+        out.push({ id, uid, parent: String(it.parent || ""), text: String(it.text || ""), at: String(it.at || ""), deleted: !!it.deleted });
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+const personName = uid => S.names[uid] || (uid === S.me ? "You" : "Someone");
+const initials = n => n.split(/\s+/).filter(Boolean).map(w => [...w][0]).filter((c, i, a) => i === 0 || i === a.length - 1).join("").toUpperCase();
+const fmtWhen = at => { const d = new Date(at); return isNaN(d) ? "" : d.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
+async function loadNames(ids) {
+  const need = ids.filter(id => id && !(id in S.names));
+  if (!need.length || !S.user) return;
+  need.forEach(id => { S.names[id] = ""; });
   try {
-    const r = await S.comments.openComposer({ element: el });
-    if (!r.opened) toast("Close the comment you're writing first, then try again.");
-  } catch (e) {
-    toast("Comments aren't available in this view. Use the comment button in the top bar instead.");
-  }
+    const ps = await S.user.profiles(need);
+    need.forEach(id => { S.names[id] = String((ps && ps[id] && ps[id].name) || ""); });
+    paintTalk();
+  } catch { /* names stay as "Someone" */ }
+}
+function replyBox(thread, parent, label, placeholder) {
+  const key = thread + "|" + parent, isReply = !!parent;
+  const msg = S.talkMsg && S.talkMsg.key === key ? S.talkMsg.text : "";
+  return `<div class="dbox">
+    <textarea id="${isReply ? "talk-reply" : "talk-new"}" data-draft="${esc(key)}" maxlength="${MAX_POST}" spellcheck="true" aria-label="${esc(label)}" placeholder="${esc(placeholder)}">${esc(S.drafts[key] || "")}</textarea>
+    <div class="dboxfoot"><span class="who">Posting as ${esc(S.names[S.me] || "you")}</span>
+      ${isReply ? `<button type="button" data-cancelreply>Cancel</button>` : ""}
+      <button type="button" class="primary" data-send="${esc(parent)}"${S.talkBusy ? " disabled" : ""}>${isReply ? "Post reply" : "Post"}</button>
+      ${msg ? `<span class="err" role="alert">${esc(msg)}</span>` : ""}</div>
+  </div>`;
+}
+function paintTalk() {
+  const el = $("talk"); if (!el) return;
+  const thread = el.dataset.thread;
+  const posts = threadPosts(thread);
+  const ids = new Set(posts.map(p => p.id));
+  const kids = {};
+  posts.forEach(p => { const k = p.parent !== p.id && ids.has(p.parent) ? p.parent : ""; (kids[k] = kids[k] || []).push(p); });
+  const node = p => {
+    const name = personName(p.uid), mine = p.uid === S.me;
+    const acts = p.deleted || !S.me ? "" : S.delPost === p.id
+      ? `<div class="dacts"><span>Delete this post?</span><button type="button" class="danger" data-delyes="${esc(p.id)}">Yes, delete</button><button type="button" data-delno>Keep it</button></div>`
+      : `<div class="dacts"><button type="button" class="quiet reply" data-reply="${esc(p.id)}">Reply</button>${mine || S.canEdit ? `<button type="button" class="quiet" data-del="${esc(p.id)}">Delete</button>` : ""}</div>`;
+    const below = (S.replyTo === p.id && S.me && !p.deleted ? replyBox(thread, p.id, "Reply to " + name, `Reply to ${name}…`) : "") + (kids[p.id] || []).map(node).join("");
+    return `<div class="dnode"><article class="dpost">
+      <div class="dava" aria-hidden="true">${p.deleted ? "–" : esc(initials(name))}</div>
+      <div style="min-width:0">
+        ${p.deleted ? `<div class="dtext gone">This post was deleted.</div>` : `<div class="dhead"><span class="dname">${esc(name)}</span><span class="dtime">${esc(fmtWhen(p.at))}</span></div><div class="dtext">${esc(p.text)}</div>`}
+        ${acts}
+      </div></article>${below ? `<div class="dkids">${below}</div>` : ""}</div>`;
+  };
+  // Repainting must not interrupt someone who is typing
+  const act = document.activeElement, typing = act && el.contains(act) && act.dataset.draft != null ? { id: act.id, s: act.selectionStart, e: act.selectionEnd } : null;
+  const n = posts.filter(p => !p.deleted).length;
+  el.innerHTML = `<div class="parthead"><h3>Discussion</h3><span class="talkn">${n ? `${n} ${n === 1 ? "post" : "posts"}` : ""}</span></div>
+    ${S.me && S.db ? replyBox(thread, "", "Write a discussion post", "Share your thoughts…") : `<p class="hint">Sign in to claude.ai to join the discussion.</p>`}
+    <div class="dlist">${S.talkError ? `<p class="hint">The discussion couldn't load. Try reloading the page.</p>` : !S.talkLoaded ? `<p class="hint">Loading the discussion…</p>` : posts.length ? (kids[""] || []).map(node).join("") : `<p class="hint">No posts yet. Start the conversation.</p>`}</div>`;
+  if (typing && $(typing.id)) { $(typing.id).focus({ preventScroll: true }); $(typing.id).setSelectionRange(typing.s, typing.e); }
+  const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  el.querySelectorAll("[data-draft]").forEach(t => t.oninput = () => { S.drafts[t.dataset.draft] = t.value; });
+  on("[data-send]", b => sendPost(thread, b.dataset.send));
+  on("[data-reply]", b => { S.replyTo = b.dataset.reply; S.delPost = null; paintTalk(); if ($("talk-reply")) $("talk-reply").focus(); });
+  on("[data-cancelreply]", () => { S.replyTo = null; paintTalk(); });
+  on("[data-del]", b => { S.delPost = b.dataset.del; paintTalk(); });
+  on("[data-delno]", () => { S.delPost = null; paintTalk(); });
+  on("[data-delyes]", b => deletePost(posts.find(p => p.id === b.dataset.delyes), !!kids[b.dataset.delyes]));
+  loadNames([...new Set([S.me, ...posts.map(p => p.uid)])]);
+}
+// Read the person's document fresh, change it, save it
+async function changePosts(uid, change) {
+  const ref = S.db.doc("discussion/" + uid);
+  const snap = await ref.get();
+  const items = { ...((snap.exists && snap.data().items) || {}) };
+  change(items);
+  await ref.set({ items });
+  S.talk = { ...S.talk, [uid]: items };
+}
+async function sendPost(thread, parent) {
+  const key = thread + "|" + parent, text = String(S.drafts[key] || "").trim();
+  if (S.talkBusy) return;
+  if (!text) { S.talkMsg = { key, text: "Write something first." }; paintTalk(); return; }
+  S.talkBusy = true; S.talkMsg = ""; paintTalk();
+  try {
+    const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await changePosts(S.me, items => { items[id] = { thread, parent, text: text.slice(0, MAX_POST), at: new Date().toISOString() }; });
+    delete S.drafts[key];
+    if (parent && S.replyTo === parent) S.replyTo = null;
+    toast(parent ? "Reply posted." : "Posted to the discussion.");
+  } catch (err) {
+    const c = err && err.code;
+    S.talkMsg = { key, text: c === "invalid_argument" || c === "permission_denied"
+      ? "This couldn't be posted. You may only have permission to read here, so ask the owner for Contributor access."
+      : "Couldn't post. Your writing is still here, so try again in a moment." };
+  } finally { S.talkBusy = false; paintTalk(); }
+}
+async function deletePost(p, hasReplies) {
+  if (!p || S.talkBusy) return;
+  S.talkBusy = true;
+  try {
+    await changePosts(p.uid, items => {
+      if (hasReplies && items[p.id]) items[p.id] = { ...items[p.id], text: "", deleted: true }; // keeps the replies in place
+      else delete items[p.id];
+    });
+    toast("Post deleted.");
+  } catch { toast("Couldn't delete that post. Try again."); }
+  finally { S.talkBusy = false; S.delPost = null; paintTalk(); }
 }
 
 // ---------- Add / edit (editors only) ----------
@@ -1062,14 +1257,15 @@ async function checkSpelling(btn) {
   try {
     const prompt = "Correct only the spelling mistakes and obvious typos in the text between the <text> tags. " +
       "Do not change wording, grammar, style, punctuation, capitalization or line breaks unless a word is misspelled. " +
-      "Reply with the corrected text only, with no tags, quotes or comments.\n\n<text>\n" + text + "\n</text>";
+      (/<b>/.test(text) ? "Keep every <b> and </b> marker exactly where it is. " : "") +
+      "Reply with the corrected text only, with no other tags, quotes or comments.\n\n<text>\n" + text + "\n</text>";
     let { text: fixed } = await S.sample(prompt, { modelTier: "quick", cache: false });
     fixed = fixed.replace(/^\s*<text>\s*|\s*<\/text>\s*$/g, "").trim();
     if (!fixed || fixed === text.trim()) {
       box.innerHTML = `<span class="hint">No spelling mistakes found.</span>`;
     } else {
       box.innerHTML = `<span class="hint">Corrected words are underlined:</span>
-        <div class="fixed">${markChanges(text.trim(), fixed)}</div>
+        <div class="fixed">${markChanges(text.trim(), fixed).replace(/&lt;\/?b&gt;/g, "")}</div>
         <div class="btns"><button type="button" class="primary" data-act="use">Use corrections</button><button type="button" data-act="keep">Keep mine</button></div>`;
       box.querySelector('[data-act="use"]').onclick = () => { field.value = fixed; box.hidden = true; box.innerHTML = ""; };
       box.querySelector('[data-act="keep"]').onclick = () => { box.hidden = true; box.innerHTML = ""; };
@@ -1130,8 +1326,9 @@ render();
 
 (async () => {
   const use = n => (window.claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null));
-  const [db, user, assets, comments, sample] = await Promise.all([use("db"), use("user"), use("assets"), use("comments"), use("sample")]);
-  S.db = db; S.assets = assets; S.comments = comments; S.sample = sample;
+  const [db, user, assets, sample] = await Promise.all([use("db"), use("user"), use("assets"), use("sample")]);
+  S.db = db; S.assets = assets; S.sample = sample; S.user = user;
+  S.me = user ? (await user.id().catch(() => null)) || null : null;
   S.sampleImages = sample ? ((await sample.limits().catch(() => null)) || {}).images || null : null;
   S.canEdit = user ? !!(await user.canEdit()) : false;
   if (!db) { S.error = "signin"; render(); return; }
@@ -1142,6 +1339,10 @@ render();
     if (!snap.metadata.fromCache) { clearTimeout(timer); S.slow = false; }
     if (!$("dlg").open) render(); else $("count").textContent = `${S.books.length} ${S.books.length === 1 ? "book" : "books"} read`;
   }, err => { clearTimeout(timer); S.error = err.code || "unavailable"; render(); });
+  db.collection("discussion").onSnapshot(snap => {
+    S.talk = Object.fromEntries(snap.docs.map(d => { const it = d.data().items; return [d.id, it && typeof it === "object" ? it : {}]; }));
+    S.talkLoaded = true; S.talkError = false; paintTalk();
+  }, () => { S.talkError = true; paintTalk(); });
   db.doc("site/home").onSnapshot(snap => {
     S.site = snap.exists ? { ...snap.data() } : {};
     if (!$("dlg").open && !$("pdlg").open && document.body.classList.contains("home")) render();
@@ -1153,3 +1354,4 @@ render();
   }, err => { S.error = err.code || "unavailable"; render(); });
 })();
 </script>
+</body></html>
